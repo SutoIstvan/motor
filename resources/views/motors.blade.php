@@ -344,6 +344,67 @@
             box-shadow: 0 0 0 0.23rem rgba(254, 167, 167, 0.5) !important;
         }
 
+        /* Grid-карточка: одинаковая высота во всех рядах */
+        .motor-card-link {
+            display: flex;
+            width: 100%;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .motor-card {
+            float: none;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .motor-card-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+        }
+
+        /* название — блок высотой 2 строки; длинное не обрезается, а уменьшается шрифт (fitMotorCardTitles) */
+        .motor-card-title {
+            line-height: 1.3;
+            height: 2.6em;
+            overflow-wrap: anywhere;
+        }
+
+        .motor-card-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .motor-card-old-price {
+            text-decoration: line-through;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        /* описание — всегда место под 2 строки */
+        .motor-card-desc {
+            color: #727272;
+            font-size: 13px;
+            line-height: 1.4;
+            min-height: 2.8em;
+        }
+
+        .motor-card-desc > div {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .motor-card .stats div {
+            white-space: nowrap;
+        }
+
         .view-switch {
             align-items: center;
             border: 1px solid #ced4da;
@@ -978,6 +1039,66 @@
 // // Ініціалізація значення
 // priceDisplay.value = formatPrice(priceRange.value);
 
+
+        // Названия в grid-карточках: высота блока фиксирована (2 строки базового шрифта).
+        // Подбираем размер шрифта, при котором помещается самое длинное название,
+        // и ставим его ВСЕМ названиям — чтобы шрифт был одинаковый во всех карточках.
+        (function () {
+            var MIN_SCALE = 0.55;
+
+            function setSize(el, size) {
+                // !important — в mediaqueries.css размер .card-title задан с !important
+                el.style.setProperty('font-size', size + 'px', 'important');
+            }
+
+            function fitMotorCardTitles() {
+                var titles = document.querySelectorAll('.motor-card-title');
+                if (!titles.length) {
+                    return;
+                }
+
+                titles.forEach(function (el) {
+                    el.style.fontSize = '';
+                    el.style.height = '';
+                });
+
+                var cs = getComputedStyle(titles[0]);
+                var baseSize = parseFloat(cs.fontSize);
+                var minSize = baseSize * MIN_SCALE;
+                var size = baseSize;
+
+                // фиксируем высоту в px, иначе она уменьшалась бы вместе со шрифтом (2.6em)
+                titles.forEach(function (el) {
+                    el.style.height = cs.height;
+                });
+
+                // общий размер = наименьший из нужных; уже подобранный размер переиспользуем для следующих
+                titles.forEach(function (el) {
+                    setSize(el, size);
+                    while (el.scrollHeight > el.clientHeight + 1 && size > minSize) {
+                        size -= 0.5;
+                        setSize(el, size);
+                    }
+                });
+
+                titles.forEach(function (el) {
+                    setSize(el, size);
+                });
+            }
+
+            fitMotorCardTitles();
+
+            // после загрузки веб-шрифтов ширина текста меняется
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(fitMotorCardTitles);
+            }
+
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(fitMotorCardTitles, 150);
+            });
+        })();
 
         // смена сортировки/количества: сервер сохранит выбор в cookie (при согласии), страница — с первой
         function setListingParam(name, value) {

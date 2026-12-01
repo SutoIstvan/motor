@@ -1,23 +1,20 @@
 @if ($view === 'grid')
     @foreach ($motors as $motor)
-        <div class="col-lg-4 col-md-4 col-xs-12 mb-4">
-            <a href="{{ route('motor.show', $motor) }}" style="text-decoration: none; color: inherit;">
-                <div class="tile">
-                    <div class="wrapper">
+        <div class="col-lg-4 col-md-4 col-xs-12 mb-4 d-flex">
+            <a href="{{ route('motor.show', $motor) }}" class="motor-card-link">
+                <div class="tile motor-card">
+                    <div class="wrapper motor-card-body">
                         <div class="dates">
                             <div class="start">
-                                {{-- <div class="card-title ms-auto">{{ Str::limit($motor->name, 22) }}</div> --}}
-                                <div class="card-title ms-auto" style="min-height: 49px">{{ $motor->name }}</div>
+                                {{-- высота названия = 2 строки; длинное название уменьшается шрифтом (fitMotorCardTitles в motors.blade.php) --}}
+                                <div class="card-title ms-auto motor-card-title">{{ $motor->name }}</div>
 
-                                <div>
+                                <div class="motor-card-price">
+                                    <div class="price">{{ number_format($motor->price, 0, '.', ' ') }} Ft</div>
                                     @if ($motor->discount_price)
-                                        <div class="price">{{ number_format($motor->price, 0, '.', ' ') }} Ft</div>
-                                        <div class="price float-end"
-                                            style="text-decoration: line-through; font-size: 13px; margin-block: -30px;">
+                                        <div class="price motor-card-old-price">
                                             {{ number_format($motor->discount_price, 0, '.', ' ') }} Ft
                                         </div>
-                                    @else
-                                        <div class="price">{{ number_format($motor->price, 0, '.', ' ') }} Ft</div>
                                     @endif
                                 </div>
                             </div>
@@ -86,7 +83,7 @@
                             </div>
                         </div>
 
-                        <div class="dates" style="color: #727272; font-size:13px">
+                        <div class="dates motor-card-desc">
                             <div>
                                 Egyéb opciók: {{ Str::limit($motor->short_description, 50) }}
                             </div>
