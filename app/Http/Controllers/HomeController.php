@@ -17,6 +17,8 @@ use App\Models\ExchangeRate;
 use App\Models\Felvasarlas;
 use App\Models\User;
 use App\Models\Visits;
+use App\Support\CatalogCache;
+use App\Support\CookieConsent;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -65,13 +67,15 @@ class HomeController extends Controller
     //     return view('motors', compact('motors', 'menus', 'euro', 'brands', 'categories', 'selectedCategories', 'selectedBrands'));
     // }
 
-    public function motors(MotorFilter $request, Request $perPage)
+    public function motors(MotorFilter $request, Request $httpRequest)
     {
-        $view = $perPage->input('view', 'grid');
+        // вид, сортировка и кол-во на странице: из запроса или из cookie (только при согласии на cookie)
+        $view = CookieConsent::motorsView($httpRequest);
+        $order = CookieConsent::motorsOrder($httpRequest);
+        $perPageOption = CookieConsent::motorsPerPage($httpRequest);
 
-        $query = Motor::filter($request);
-
-        $order = $request->get('order');
+        // images подгружаются одним запросом вместо отдельного запроса на каждую карточку
+        $query = Motor::filter($request)->with('images');
 
         switch ($order) {
             case 'asc':
@@ -103,30 +107,26 @@ class HomeController extends Controller
                 break;
         }
 
-        $perPage = $perPage->input('perPage', 24);
+        // 'all' — «Összes»: заведомо больше, чем мотоциклов в каталоге
+        $perPage = $perPageOption === 'all' ? 10000 : (int) $perPageOption;
 
         $motors = $query->paginate($perPage);
 
-        $menus = Menu::all();
-        $brands = Brand::orderBy('name', 'asc')->get();
-        $categories = Category::all();
+        $menus = CatalogCache::menus();
+        // в brands/categories уже есть motorcycles_count (withCount), без загрузки самих мотоциклов
+        $brands = CatalogCache::brands();
+        $categories = CatalogCache::categories();
 
-        $motorcount = Motor::count();
+        // общее число мотоциклов = сумма по брендам (у каждого мотоцикла ровно один бренд)
+        $motorcount = $brands->sum('motorcycles_count');
 
-        $yearFrom = Motor::whereNotNull('year')->min('year');
-        $yearTo = Motor::whereNotNull('year')->max('year');
-        $cm3From = Motor::whereNotNull('cylinders_cm3')->min('cylinders_cm3');
-        $cm3To = Motor::whereNotNull('cylinders_cm3')->max('cylinders_cm3');
-        $priceFrom = Motor::whereNotNull('price')->min('price');
-        $priceTo = Motor::whereNotNull('price')->max('price');
-
-        $visit = Menu::find(2);
-        $visit->visit()->withIp();
+        $visit = $menus->firstWhere('id', 2) ?? Menu::find(2);
+        $visit?->visit()->withIp();
 
         $visits = Visits::find(1);
-        $visits->visit()->withIp();
+        $visits?->visit()->withIp();
 
-        return view('motors', compact('motors', 'menus', 'brands', 'categories', 'yearFrom', 'yearTo', 'cm3From', 'cm3To', 'priceFrom', 'priceTo', 'motorcount', 'view'));
+        return view('motors', compact('motors', 'menus', 'brands', 'categories', 'motorcount', 'view', 'order', 'perPageOption'));
     }
 
 
@@ -223,8 +223,18 @@ class HomeController extends Controller
 
         $motor->images = $motor->images->sortBy('position');
 
+        // Похожие мотоциклы: сначала та же категория, затем тот же бренд, затем ближайшие по цене.
+        // Один запрос, без поля description (оно большое и в карточке не нужно).
+        $similarMotors = Motor::query()
+            ->select(['id', 'name', 'price', 'discount_price', 'year', 'cylinders_cm3', 'km', 'performance', 'main_image', 'created_at', 'updated_at'])
+            ->where('id', '!=', $motor->id)
+            ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$motor->category_id])
+            ->orderByRaw('CASE WHEN brand_id = ? THEN 0 ELSE 1 END', [$motor->brand_id])
+            ->orderByRaw('ABS(price - ?)', [(float) $motor->price])
+            ->take(4)
+            ->get();
 
-        return view('show', compact('motor', 'menus', 'euro', 'contacts'));
+        return view('show', compact('motor', 'menus', 'euro', 'contacts', 'similarMotors'));
     }
 
     // public function search(Request $request)

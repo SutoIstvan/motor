@@ -344,6 +344,40 @@
             box-shadow: 0 0 0 0.23rem rgba(254, 167, 167, 0.5) !important;
         }
 
+        .view-switch {
+            align-items: center;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .view-switch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 38px;
+            color: #6c757d;
+            text-decoration: none;
+            transition: background-color .2s ease-in-out, color .2s ease-in-out;
+        }
+
+        .view-switch-btn + .view-switch-btn {
+            border-left: 1px solid #ced4da;
+        }
+
+        .view-switch-btn:hover {
+            color: #d74949;
+            background: #f7f7f7;
+        }
+
+        .view-switch-btn.active {
+            color: #fff;
+            background: #d74949;
+            pointer-events: none;
+        }
+
         .tilelist {
             width: 100%;
             background: #f7f7f7;
@@ -380,15 +414,15 @@
                         </div> --}}
                         <div class="">
                             <select class="form-select" id="floatingSelectGrid" onchange="changeOrder()">
-                                <option {{ !request()->has('order') || empty(request('order')) ? 'selected' : '' }}>Válassza ki a sorrendet</option>
-                                <option value="asc" {{ request('order') == 'asc' ? 'selected' : '' }}>Ár (a legalacsonyabb előbb)</option>
-                                <option value="desc" {{ request('order') == 'desc' ? 'selected' : '' }}>Ár (a legmagasabb először)</option>
-                                <option value="name_asc" {{ request('order') == 'name_asc' ? 'selected' : '' }}>Név (A-Z)</option>
-                                <option value="name_desc" {{ request('order') == 'name_desc' ? 'selected' : '' }}>Név (Z-A)</option>
-                                <option value="year_asc" {{ request('order') == 'year_asc' ? 'selected' : '' }}>Év (a legfiatalabbat előbb)</option>
-                                <option value="year_desc" {{ request('order') == 'year_desc' ? 'selected' : '' }}>Év (a legidősebb először)</option>
-                                <option value="cylinders_cm3_asc" {{ request('order') == 'cylinders_cm3_asc' ? 'selected' : '' }}>cm3 (a legalacsonyabb előbb)</option>
-                                <option value="cylinders_cm3_desc" {{ request('order') == 'cylinders_cm3_desc' ? 'selected' : '' }}>cm3 (a legmagasabb először)</option>
+                                <option value="" {{ $order === '' ? 'selected' : '' }}>Válassza ki a sorrendet</option>
+                                <option value="asc" {{ $order === 'asc' ? 'selected' : '' }}>Ár (a legalacsonyabb előbb)</option>
+                                <option value="desc" {{ $order === 'desc' ? 'selected' : '' }}>Ár (a legmagasabb először)</option>
+                                <option value="name_asc" {{ $order === 'name_asc' ? 'selected' : '' }}>Név (A-Z)</option>
+                                <option value="name_desc" {{ $order === 'name_desc' ? 'selected' : '' }}>Név (Z-A)</option>
+                                <option value="year_asc" {{ $order === 'year_asc' ? 'selected' : '' }}>Év (a legfiatalabbat előbb)</option>
+                                <option value="year_desc" {{ $order === 'year_desc' ? 'selected' : '' }}>Év (a legidősebb először)</option>
+                                <option value="cylinders_cm3_asc" {{ $order === 'cylinders_cm3_asc' ? 'selected' : '' }}>cm3 (a legalacsonyabb előbb)</option>
+                                <option value="cylinders_cm3_desc" {{ $order === 'cylinders_cm3_desc' ? 'selected' : '' }}>cm3 (a legmagasabb először)</option>
                             </select>
                             {{-- <label for="floatingSelectGrid">Válassza ki a sorrendet</label> --}}
                         </div>
@@ -396,10 +430,10 @@
                     </div>
                     <div class="col-1 ms-3 d-none d-md-block">
                         <select class="form-select" id="floatingSelectperPage" onchange="changeperPage()">
-                            <option value="24" {{ request('perPage') == '24' ? 'selected' : '' }}>25</option>
-                            <option value="48" {{ request('perPage') == '48' ? 'selected' : '' }}>50</option>
-                            <option value="99" {{ request('perPage') == 99 ? 'selected' : '' }}>100</option>
-                            <option value="{{ $motorcount }}" {{ request('perPage') == $motorcount ? 'selected' : '' }}>Összes</option>
+                            <option value="24" {{ $perPageOption === '24' ? 'selected' : '' }}>25</option>
+                            <option value="48" {{ $perPageOption === '48' ? 'selected' : '' }}>50</option>
+                            <option value="99" {{ $perPageOption === '99' ? 'selected' : '' }}>100</option>
+                            <option value="all" {{ $perPageOption === 'all' ? 'selected' : '' }}>Összes</option>
                         </select>
                     </div>
                     {{-- <div class="col-1 ms-3">
@@ -431,12 +465,20 @@
                         </div>
                     </div> --}}
 
-                    <div class="col-1 ms-3 d-none d-md-block">
-                        <select class="form-select" id="floatingSelectview" onchange="changeView()">
-                            <option {{ !request()->has('view') || empty(request('view')) ? 'selected' : '' }}>Nézet</option>
-                            <option value="list" {{ request('view') == 'list' ? 'selected' : '' }}>Lista</option>
-                            <option value="grid" {{ request('view') == 'grid' ? 'selected' : '' }}>Rács</option>
-                        </select>
+                    {{-- Переключатель вида: обычные ссылки, выбор сохраняется сервером в cookie motors_view (только при согласии на cookie) --}}
+                    <div class="ms-3 d-none d-md-flex view-switch" role="group" aria-label="Nézet">
+                        <a href="{{ request()->fullUrlWithQuery(['view' => 'grid']) }}"
+                           class="view-switch-btn {{ $view === 'grid' ? 'active' : '' }}"
+                           title="Rács nézet" aria-label="Rács nézet"
+                           @if ($view === 'grid') aria-current="true" @endif>
+                            <i class="fa-solid fa-table-cells-large"></i>
+                        </a>
+                        <a href="{{ request()->fullUrlWithQuery(['view' => 'list']) }}"
+                           class="view-switch-btn {{ $view === 'list' ? 'active' : '' }}"
+                           title="Lista nézet" aria-label="Lista nézet"
+                           @if ($view === 'list') aria-current="true" @endif>
+                            <i class="fa-solid fa-list"></i>
+                        </a>
                     </div>
 
                     {{-- <h6 class="mb-0">
@@ -598,14 +640,14 @@
                                             @endif
                                         @endforeach --}}
                                         @foreach ($brands as $brand)
-                                            @if ($brand->motorcycles->count() > 0)
+                                            @if ($brand->motorcycles_count > 0)
                                                 <label class="list-group-item d-flex gap-2 px-4">
                                                     <input name="brand_id[]" class="form-check-input flex-shrink-0" type="checkbox" value="{{ $brand->id }}"
                                                     @if(request()->has('brand_id') && in_array($brand->id, request()->get('brand_id'))) checked @endif>
 
                                                     {{-- {{ in_array($brand->id, $selectedBrands) ? 'checked' : '' }}> --}}
                                                     <span class="small mt-1">
-                                                        {{ $brand->name }} ({{ $brand->motorcycles->count() }})
+                                                        {{ $brand->name }} ({{ $brand->motorcycles_count }})
                                                     </span>
                                                 </label>
                                             @endif
@@ -635,7 +677,7 @@
                                     <div class="collapse show" id="dashboard-collapse">
 
                                         @foreach ($categories as $category)
-                                            @if ($category->motorcycles->count() > 0)
+                                            @if ($category->motorcycles_count > 0)
                                                 <label class="list-group-item d-flex gap-2 px-4">
                                                     <input name="category_id[]" class="form-check-input flex-shrink-0"
                                                         type="checkbox" value="{{ $category->id }}"
@@ -643,7 +685,7 @@
 
                                                         {{-- {{ in_array($category->id, $selectedCategories) ? 'checked' : '' }}> --}}
                                                     <span class="small mt-1">
-                                                        {{ $category->name }} ({{ $category->motorcycles->count() }})
+                                                        {{ $category->name }} ({{ $category->motorcycles_count }})
                                                     </span>
                                                 </label>
                                             @endif
@@ -937,29 +979,44 @@
 // priceDisplay.value = formatPrice(priceRange.value);
 
 
-        function changeOrder() {
-            var select = document.getElementById('floatingSelectGrid');
-            var order = select.value;
+        // смена сортировки/количества: сервер сохранит выбор в cookie (при согласии), страница — с первой
+        function setListingParam(name, value) {
             var urlParams = new URLSearchParams(window.location.search);
-            urlParams.set('order', order);
+            urlParams.set(name, value);
+            urlParams.delete('page');
             window.location.search = urlParams.toString();
         }
 
-        function changeView() {
-            var select = document.getElementById('floatingSelectview');
-            var view = select.value;
-            var urlParams = new URLSearchParams(window.location.search);
-            urlParams.set('view', view);
-            window.location.search = urlParams.toString();
+        function changeOrder() {
+            setListingParam('order', document.getElementById('floatingSelectGrid').value);
         }
 
         function changeperPage() {
-            var select = document.getElementById('floatingSelectperPage');
-            var perPage = select.value;
-            var urlParams = new URLSearchParams(window.location.search);
-            urlParams.set('perPage', perPage);
-            window.location.search = urlParams.toString();
+            setListingParam('perPage', document.getElementById('floatingSelectperPage').value);
         }
+
+        // настройки выбраны до согласия на cookie — запоминаем их сразу после нажатия «Elfogadom»
+        document.addEventListener('cookieconsent:change', function (e) {
+            if (e.detail.value !== 'accepted' || !window.CookieConsent) {
+                return;
+            }
+
+            @php
+                // значения по умолчанию не сохраняем
+                $currentListingPrefs = [
+                    \App\Support\CookieConsent::MOTORS_VIEW => $view === 'grid' ? null : $view,
+                    \App\Support\CookieConsent::MOTORS_ORDER => $order === '' ? null : $order,
+                    \App\Support\CookieConsent::MOTORS_PER_PAGE => $perPageOption === '24' ? null : $perPageOption,
+                ];
+            @endphp
+            var current = @json($currentListingPrefs);
+
+            Object.keys(current).forEach(function (name) {
+                if (current[name] !== null) {
+                    window.CookieConsent.setOptional(name, current[name]);
+                }
+            });
+        });
 
         document.getElementById('myForm').addEventListener('submit', function(event) {
             var categorySelect = document.getElementById('marka');

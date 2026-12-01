@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CatalogCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,12 @@ class Banner extends Model
         'end_date' => 'date',
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => CatalogCache::forgetBanner());
+        static::deleted(fn () => CatalogCache::forgetBanner());
+    }
 
     // public static function getActiveBanner()
     // {

@@ -5,7 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 
-use App\Models\Banner;
+use App\Support\CatalogCache;
 use Illuminate\Support\Facades\View;
 
 
@@ -26,9 +26,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrap();
 
-        View::composer('*', function ($view) {
-            $banner = Banner::first(); // берем первый баннер
-            $view->with('banner', $banner);
+        // Раньше composer был на '*' и делал Banner::first() для каждого шаблона и partial.
+        // $banner используется только в layouts.banner, данные берутся из кеша.
+        View::composer('layouts.banner', function ($view) {
+            $view->with('banner', CatalogCache::banner());
         });
     }
 }

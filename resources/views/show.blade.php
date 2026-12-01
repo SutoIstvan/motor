@@ -4,9 +4,64 @@
 @section('description', $motor->description)
 
 @section('stylesheet')
-<meta property="og:title"              content="{{ $motor->title }}" />
-{{-- <meta property="og:description"        content="How much does culture influence creative thinking?" /> --}}
+<meta property="og:title"              content="{{ $motor->name }}" />
+<meta property="og:description"        content="{{ $motor->short_description }}" />
 <meta property="og:image"              content="{{ asset( $motor->main_image) }}" />
+<meta property="og:type"               content="product" />
+<meta property="og:url"                content="{{ route('motor.show', $motor) }}" />
+
+@php
+    // schema.org разметка для Google: товар с фото, ценой и брендом + хлебные крошки
+    $schemaImages = collect([$motor->main_image])
+        ->merge($motor->images->pluck('url'))
+        ->filter()
+        ->take(10)
+        ->map(fn ($path) => asset($path))
+        ->values()
+        ->all();
+
+    $schemaProduct = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $motor->name,
+        'description' => $motor->short_description,
+        'image' => $schemaImages,
+        'sku' => (string) $motor->id,
+        'url' => route('motor.show', $motor),
+        'category' => $motor->category?->name,
+        'brand' => $motor->brand ? ['@type' => 'Brand', 'name' => $motor->brand->name] : null,
+        'productionDate' => $motor->year ? (string) $motor->year : null,
+        'additionalProperty' => array_values(array_filter([
+            $motor->cylinders_cm3 ? ['@type' => 'PropertyValue', 'name' => 'Hengerűrtartalom', 'value' => $motor->cylinders_cm3, 'unitText' => 'cm3'] : null,
+            $motor->performance ? ['@type' => 'PropertyValue', 'name' => 'Teljesítmény', 'value' => $motor->performance, 'unitText' => 'kW'] : null,
+            $motor->km !== null ? ['@type' => 'PropertyValue', 'name' => 'Futott km', 'value' => $motor->km, 'unitText' => 'km'] : null,
+        ])),
+        'offers' => [
+            '@type' => 'Offer',
+            'price' => (string) (int) $motor->price,
+            'priceCurrency' => 'HUF',
+            'availability' => 'https://schema.org/InStock',
+            'url' => route('motor.show', $motor),
+            'seller' => ['@type' => 'Organization', 'name' => 'Márka Motorcenter'],
+        ],
+    ];
+    $schemaProduct = array_filter($schemaProduct, fn ($v) => $v !== null && $v !== []);
+
+    $schemaBreadcrumbs = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => array_values(array_filter([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Címlap', 'item' => route('index')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Motorok', 'item' => route('motors')],
+            $motor->brand ? ['@type' => 'ListItem', 'position' => 3, 'name' => $motor->brand->name, 'item' => route('motors', ['brand_id[]' => $motor->brand->id])] : null,
+            ['@type' => 'ListItem', 'position' => $motor->brand ? 4 : 3, 'name' => $motor->name, 'item' => route('motor.show', $motor)],
+        ])),
+    ];
+
+    $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG;
+@endphp
+<script type="application/ld+json">{!! json_encode($schemaProduct, $jsonFlags) !!}</script>
+<script type="application/ld+json">{!! json_encode($schemaBreadcrumbs, $jsonFlags) !!}</script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
@@ -21,6 +76,59 @@
             max-height: 290px;
         } */
 
+    }
+
+    /* блок «Hasonló motorok» */
+    .similar-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: #f7f7f7;
+        border-radius: 5px;
+        border-bottom: 1px solid var(--e-global-color-accent);
+        box-shadow: 0px 0px 3px -1px rgb(139 139 139 / 40%);
+        color: inherit;
+        text-decoration: none;
+        overflow: hidden;
+        transition: box-shadow 0.2s ease-in-out;
+    }
+    .similar-card:hover {
+        color: inherit;
+    }
+    .similar-card__img img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        height: auto;
+        object-fit: cover;
+    }
+    .similar-card__body {
+        padding: 10px 12px 12px;
+    }
+    .similar-card__title {
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1.3;
+        min-height: 2.6em;
+        color: var(--e-global-color-primary);
+    }
+    .similar-card__price {
+        font-family: 'Jost', sans-serif;
+        font-size: 18px;
+        color: #d74949;
+        margin: 4px 0 6px;
+    }
+    .similar-card__price small {
+        font-size: 12px;
+        text-decoration: line-through;
+        margin-left: 6px;
+    }
+    .similar-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 13px;
+        color: #727272;
     }
 
     .play-icon {
@@ -75,7 +183,7 @@
                                     <div class="pr-2">
                                         <div class="rounded-3">
                                             <a href="{{ asset( $motor->main_image) }}" class="glightbox col-sm-12 " data-gallery="gallery1" data-zoomable="true">
-                                                <img src="{{ asset( $motor->main_image) }}" alt="image" class="img-fluid"/>
+                                                <img src="{{ asset( $motor->main_image) }}" alt="{{ $motor->name }}" class="img-fluid"/>
                                             </a>
                                         </div>
                                     </div>
@@ -123,7 +231,8 @@
                                     @php $counter++; @endphp
 
                                     <a href="{{ asset($image->url) }}" class="glightbox col imgc" data-gallery="gallery1" style=" color: #5f5f5f; text-decoration: none; {{ $counter > 7 ? 'display:none;' : '' }}">
-                                        <img src="{{ asset($image->url) }}" alt="image" class="img-fluid"/>
+                                        {{-- превью — миниатюра (lazy: скрытые после 7-го не скачиваются), по клику в лайтбоксе — оригинал --}}
+                                        <img src="{{ \App\Services\ThumbnailService::url($image->url) }}" alt="{{ $motor->name }} – {{ $counter + 1 }}. kép" class="img-fluid" loading="lazy" decoding="async"/>
                                         @if ($counter == 7)
                                             <div class="mt-2 ms-2">
                                                 <small>+ {{ $totalImages - 7 }} </small>
@@ -269,6 +378,43 @@
             </div>
 
     </div>
+
+    @if ($similarMotors->isNotEmpty())
+        <div class="container mb-5">
+            <h4 class="title text-dark d-flex justify-content-center mb-4 mt-4">
+                Hasonló motorok
+            </h4>
+
+            <div class="row g-3">
+                @foreach ($similarMotors as $similar)
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('motor.show', $similar) }}" class="similar-card">
+                            <div class="similar-card__img">
+                                <img src="{{ \App\Services\ThumbnailService::url($similar->main_image) }}"
+                                     alt="{{ $similar->name }}" loading="lazy" decoding="async" width="400" height="300">
+                            </div>
+                            <div class="similar-card__body">
+                                <div class="similar-card__title">{{ $similar->name }}</div>
+                                <div class="similar-card__price">
+                                    {{ number_format($similar->price, 0, '.', ' ') }} Ft
+                                    @if ($similar->discount_price)
+                                        <small>{{ number_format($similar->discount_price, 0, '.', ' ') }} Ft</small>
+                                    @endif
+                                </div>
+                                <div class="similar-card__meta">
+                                    <span>{{ $similar->year }}</span>
+                                    <span>{{ $similar->cylinders_cm3 }} cm<sup>3</sup></span>
+                                    <span>{{ number_format($similar->km, 0, '', ' ') }} km</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+
+
+        </div>
+    @endif
 
 </section>
 

@@ -35,18 +35,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = document.getElementById('promo-content');
     const closeBtn = document.getElementById('promo-close');
 
+    // баннер выводится не всегда (выключен или уже закрыт — cookie promo_seen)
+    if (!overlay || !content || !closeBtn) {
+        return;
+    }
+
     function closeBanner() {
         overlay.remove();
 
+        // повторно не показываем час; сервер читает эту cookie при рендере
         // document.cookie = "promo_seen=1; max-age=86400; path=/";
         document.cookie = "promo_seen=1; max-age=3600; path=/";
-
-        fetch('/close-banner', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            }
-        });
     }
 
     // Клик по кнопке X

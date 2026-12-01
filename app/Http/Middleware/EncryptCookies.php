@@ -12,6 +12,10 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // ставятся/читаются из JS (баннер согласия), значения валидируются по белому списку
+        \App\Support\CookieConsent::COOKIE,
+        \App\Support\CookieConsent::MOTORS_VIEW,
+        \App\Support\CookieConsent::MOTORS_PER_PAGE,
+        \App\Support\CookieConsent::MOTORS_ORDER,
     ];
 }

@@ -40,11 +40,13 @@
 
                                 <div class="carousel-inner imgc">
                                     <div class="carousel-item active ">
-                                        <img src="{{ asset($motor->main_image) }}" class="d-block w-100" alt="...">
+                                        <img src="{{ \App\Services\ThumbnailService::url($motor->main_image) }}" class="d-block w-100" alt="{{ $motor->name }}"
+                                            width="800" height="600" decoding="async" @if ($loop->index >= 3) loading="lazy" @endif>
                                     </div>
                                     @foreach ($motor->images->take(5) as $key => $image)
                                         <div class="imgc carousel-item">
-                                            <img src="{{ $image->url }}" class="d-block w-100" alt="...">
+                                            <img src="{{ \App\Services\ThumbnailService::url($image->url) }}" class="d-block w-100" alt="{{ $motor->name }}"
+                                                width="800" height="600" decoding="async" loading="lazy">
                                         </div>
                                     @endforeach
 
@@ -63,7 +65,7 @@
                                 </button>
                                 @if ($motor->created_at->diffInDays(now()) <= 30 || $motor->updated_at->diffInDays(now()) <= 30)
                                     <div class="new-product-corner">
-                                        <img src="{{ asset('assets/new.png') }}" alt="New Product">
+                                        <img src="{{ asset('assets/new.png') }}" alt="New Product" loading="lazy">
                                     </div>
                                 @endif
                             </div>
@@ -119,12 +121,13 @@
 
                                 <div class="carousel-inner imgc">
                                     <div class="carousel-item active ">
-                                        <img src="{{ asset($motor->main_image) }}" class="d-block w-100"
-                                            alt="...">
+                                        <img src="{{ \App\Services\ThumbnailService::url($motor->main_image) }}" class="d-block w-100" alt="{{ $motor->name }}"
+                                            width="800" height="600" decoding="async" @if ($loop->index >= 3) loading="lazy" @endif>
                                     </div>
                                     @foreach ($motor->images->take(5) as $key => $image)
                                         <div class="imgc carousel-item">
-                                            <img src="{{ $image->url }}" class="d-block w-100" alt="...">
+                                            <img src="{{ \App\Services\ThumbnailService::url($image->url) }}" class="d-block w-100" alt="{{ $motor->name }}"
+                                                width="800" height="600" decoding="async" loading="lazy">
                                         </div>
                                     @endforeach
                                 </div>

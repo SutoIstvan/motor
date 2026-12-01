@@ -7,9 +7,11 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Images;
 use App\Models\Visits;
+use App\Services\ThumbnailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 use Illuminate\Support\Facades\Log;
 
@@ -126,11 +128,13 @@ class MotorController extends Controller
         // Проверка наличия файла
         if ($mainImage) {
 
-            $filename = uniqid('main_image_') . '.' . $mainImage->getClientOriginalExtension();
+            $filename = $this->seoFilename($request->input('name'), $mainImage, 'main-image');
 
             $mainImage->move(public_path('storage/motors'), $filename);
 
             $mainImagePath = 'storage/motors/' . $filename;
+
+            ThumbnailService::generate($mainImagePath);
 
         } else {
             $mainImagePath = 'default.png';
@@ -194,12 +198,15 @@ class MotorController extends Controller
             $motor->update(['images_id' => $motorId]);
 
             foreach ($images as $image) {
-                $filename = uniqid('image_') . '.' . $image->getClientOriginalExtension();
+                $filename = $this->seoFilename($motor->name, $image, 'image');
 
                 $image->move($folderPath, $filename);
 
+                $url = 'storage/motors/' . $motorId . '/' . $filename;
+                ThumbnailService::generate($url);
+
                 $motor->images()->create([
-                    'url' => 'storage/motors/' . $motorId . '/' . $filename,
+                    'url' => $url,
                 ]);
             }
         }
@@ -322,11 +329,13 @@ class MotorController extends Controller
             // }
             $url = str_replace('storage/', '', $motor->main_image);
             Storage::disk('public')->delete($url);
+            ThumbnailService::delete($motor->main_image);
 
             $mainImage = $request->file('main_image');
-            $filename = uniqid('main_image_') . '.' . $mainImage->getClientOriginalExtension();
+            $filename = $this->seoFilename($motor->name, $mainImage, 'main-image');
             $mainImage->move(public_path('storage/motors'), $filename);
             $motor->main_image = 'storage/motors/' . $filename;
+            ThumbnailService::generate($motor->main_image);
         }
 
         $newImages = $request->file('images_id');
@@ -345,6 +354,7 @@ class MotorController extends Controller
 
                     $url = str_replace('storage/', '', $currentImage->url);
 					Storage::disk('public')->delete($url);
+                    ThumbnailService::delete($currentImage->url);
 
                     $currentImage->delete();
                 }
@@ -352,11 +362,14 @@ class MotorController extends Controller
 
             // Добавление новых изображений
             foreach ($newImages as $newImage) {
-                $filename = uniqid('image_') . '.' . $newImage->getClientOriginalExtension();
+                $filename = $this->seoFilename($motor->name, $newImage, 'image');
                 $newImage->move($folderPath, $filename);
 
+                $url = 'storage/motors/' . $motorId . '/' . $filename;
+                ThumbnailService::generate($url);
+
                 $motor->images()->create([
-                    'url' => 'storage/motors/' . $motorId . '/' . $filename,
+                    'url' => $url,
                 ]);
             }
         }
@@ -401,6 +414,19 @@ class MotorController extends Controller
         $motor->delete();
 
         return redirect()->back()->with('success', 'Motor törölve');
+    }
+
+    /**
+     * SEO-имя файла по названию мотоцикла: "BMW R 1200 GS Extrával!" -> "bmw-r-1200-gs-extraval-6640616340db2.jpg".
+     * Венгерские буквы транслитерируются (á→a, ő→o), uniqid гарантирует уникальность.
+     */
+    private function seoFilename(?string $motorName, $file, string $fallback): string
+    {
+        $slug = Str::limit(Str::slug((string) $motorName), 60, '');
+        $slug = rtrim($slug, '-') ?: $fallback;
+        $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+
+        return $slug . '-' . uniqid() . '.' . $ext;
     }
 
     public function restore(Motor $motor)

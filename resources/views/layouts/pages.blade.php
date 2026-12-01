@@ -19,6 +19,9 @@
     <meta name="msapplication-config" content="{{ asset('/assets/images/favicon/browserconfig.xml') }}">
     <meta name="theme-color" content="#ffffff">
 
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+
     <!-- Latest compiled and minified CSS -->
     <link href="{{ asset('assets/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     {{-- <link rel="stylesheet" href="{{ asset('assets/js/bootstrap.min.js') }}"> --}}
@@ -233,18 +236,21 @@
 
     @yield('js')
 
+    @include('layouts.cookie-consent')
+
     <!-- Latest compiled JavaScript -->
     {{-- <script src="{{ asset('/assets/js/jquery-3.6.0.min.js') }}"></script> --}}
 
-    <script src="{{ asset('assets/js/jquery-3.6.0.min.js') }}"></script>
-    <script src="{{ asset('assets/js/popper.min.js') }}"></script>
-    <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('assets/js/custom.js') }}"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    {{-- defer: скрипты не блокируют отрисовку, порядок выполнения сохраняется --}}
+    <script defer src="{{ asset('assets/js/jquery-3.6.0.min.js') }}"></script>
+    <script defer src="{{ asset('assets/js/popper.min.js') }}"></script>
+    <script defer src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
+    <script defer src="{{ asset('assets/js/custom.js') }}"></script>
+    <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <!-- <script src="assets/js/owl.carousel.js"></script> -->
     <!-- <script src="assets/js/carousel.js"></script> -->
-    <script src="{{ asset('assets/js/counter.js') }}"></script>
-    <script src="{{ asset('assets/js/animation.js') }}"></script>
+    <script defer src="{{ asset('assets/js/counter.js') }}"></script>
+    <script defer src="{{ asset('assets/js/animation.js') }}"></script>
 </body>
 
 </html>

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Images;
 use App\Models\Category;
+use App\Support\CatalogCache;
 use Coderflex\Laravisit\Concerns\CanVisit;
 use Coderflex\Laravisit\Concerns\HasVisits;
 use Illuminate\Contracts\Database\Eloquent\Builder;
@@ -42,6 +43,17 @@ class Motor extends Model implements CanVisit
     // {
     //     return $this->belongsToMany(Images::class);
     // }
+
+    protected static function booted(): void
+    {
+        // счётчики мотоциклов у брендов/категорий в фильтре каталога закешированы
+        $flush = fn () => CatalogCache::forgetMotorCounts();
+
+        static::saved($flush);
+        static::deleted($flush);
+        static::restored($flush);
+        static::forceDeleted($flush);
+    }
 
     public function images()
     {

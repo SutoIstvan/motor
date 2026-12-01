@@ -48,7 +48,6 @@
 
 <body>
     @include('layouts.banner')
-<!-- @dump($banner); -->
     <div class="banner-section-outer">
         <header>
             <div class="main_header">
@@ -1063,6 +1062,7 @@
     <script src="assets/js/animation.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
+    @include('layouts.cookie-consent')
 </body>
 
 </html>

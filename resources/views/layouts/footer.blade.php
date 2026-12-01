@@ -100,7 +100,10 @@
     </div>
     <div class="bottom-portion">
         <div class="copyright col-xl-12">
-            <p>Copyright 2023 All Rights Reserved.</p>
+            <p>
+                Copyright 2023 All Rights Reserved. ·
+                <a href="#" data-cookie-settings style="color: inherit;">Süti beállítások</a>
+            </p>
         </div>
     </div>
     <!-- <div class="footer_logo">
