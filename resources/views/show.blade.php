@@ -131,6 +131,32 @@
         color: #727272;
     }
 
+    /* Hover zoom (inner zoom): главное фото увеличивается и двигается за курсором */
+    .hover-zoom {
+        display: block;
+        overflow: hidden;
+        border-radius: inherit;
+    }
+    .hover-zoom img {
+        display: block;
+        width: 100%;
+        /* Высота главного фото: пропорция ширина / высота.
+           Больше первое число — ниже фото (напр. 16 / 10 ниже, чем 3 / 2; 4 / 3 выше). */
+        aspect-ratio: 16 / 11;
+        height: auto;
+        object-fit: cover;
+        transition: transform 0.25s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .hover-zoom { cursor: zoom-in; }
+        .hover-zoom.is-zooming img {
+            transform: scale(1.6);
+            transition: transform 0.15s ease-out;
+        }
+    }
+
     .play-icon {
     position: absolute;
     top: 50%;
@@ -182,7 +208,7 @@
                                 <div class="row no-gutters">
                                     <div class="pr-2">
                                         <div class="rounded-3">
-                                            <a href="{{ asset( $motor->main_image) }}" class="glightbox col-sm-12 " data-gallery="gallery1" data-zoomable="true">
+                                            <a href="{{ asset( $motor->main_image) }}" class="glightbox col-sm-12 hover-zoom" data-gallery="gallery1" data-zoomable="true">
                                                 <img src="{{ asset( $motor->main_image) }}" alt="{{ $motor->name }}" class="img-fluid"/>
                                             </a>
                                         </div>
@@ -432,6 +458,31 @@
         autoplayVideos: true,
         closeOnOutsideClick: true,
     });
+
+    // Hover zoom: при наведении фото увеличивается, точка увеличения следует за курсором.
+    // Только для мыши (на тач-устройствах остаётся обычное открытие галереи по тапу).
+    (function () {
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        document.querySelectorAll('.hover-zoom').forEach(function (box) {
+            var img = box.querySelector('img');
+            if (!img) return;
+
+            box.addEventListener('mouseenter', function () {
+                box.classList.add('is-zooming');
+            });
+            box.addEventListener('mousemove', function (e) {
+                var rect = box.getBoundingClientRect();
+                var x = ((e.clientX - rect.left) / rect.width) * 100;
+                var y = ((e.clientY - rect.top) / rect.height) * 100;
+                img.style.transformOrigin = x + '% ' + y + '%';
+            });
+            box.addEventListener('mouseleave', function () {
+                box.classList.remove('is-zooming');
+                img.style.transformOrigin = 'center center';
+            });
+        });
+    })();
 
     // Copy lynk
     document.getElementById('copyLinkButton').addEventListener('click', function() {

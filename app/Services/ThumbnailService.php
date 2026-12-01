@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  */
 class ThumbnailService
 {
-    public const MAX_WIDTH = 400;
+    public const MAX_WIDTH = 450;
     public const QUALITY = 90;
 
     public static function thumbPath(string $relativePath): string

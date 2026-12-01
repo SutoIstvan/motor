@@ -250,17 +250,17 @@
                                         <div id="carouselExampleIndicators{{ $motor->id }}" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000000" data-bs-touch="true">
                                             <div class="carousel-indicators">
                                                 <button type="button" data-bs-target="#carouselExampleIndicators{{ $motor->id }}" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                                                @foreach ($motor->images as $key => $image)
+                                                @foreach ($motor->images->take(5) as $key => $image)
                                                     <button type="button" data-bs-target="#carouselExampleIndicators{{ $motor->id }}" data-bs-slide-to="{{ $key + 1 }}"></button>
                                                 @endforeach
                                             </div>
                                             <div class="carousel-inner imgc">
                                                 <div class="carousel-item active">
-                                                    <img src="{{ $motor->main_image }}" class="d-block w-100" alt="...">
+                                                    <img src="{{ \App\Services\ThumbnailService::url($motor->main_image) }}" class="d-block w-100" alt="{{ $motor->name }}" width="800" height="600" decoding="async">
                                                 </div>
-                                                @foreach ($motor->images as $key => $image)
+                                                @foreach ($motor->images->take(5) as $key => $image)
                                                     <div class="imgc carousel-item">
-                                                        <img src="{{ $image->url }}" class="d-block w-100" alt="...">
+                                                        <img src="{{ \App\Services\ThumbnailService::url($image->url) }}" class="d-block w-100" alt="{{ $motor->name }}" width="800" height="600" decoding="async" loading="lazy">
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -348,17 +348,17 @@
                                         <div id="carouselExampleIndicators{{ $motor->id }}" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000000" data-bs-touch="true">
                                             <div class="carousel-indicators">
                                                 <button type="button" data-bs-target="#carouselExampleIndicators{{ $motor->id }}" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                                                @foreach ($motor->images as $key => $image)
+                                                @foreach ($motor->images->take(5) as $key => $image)
                                                     <button type="button" data-bs-target="#carouselExampleIndicators{{ $motor->id }}" data-bs-slide-to="{{ $key + 1 }}"></button>
                                                 @endforeach
                                             </div>
                                             <div class="carousel-inner imgc">
                                                 <div class="carousel-item active">
-                                                    <img src="{{ $motor->main_image }}" class="d-block w-100" alt="...">
+                                                    <img src="{{ \App\Services\ThumbnailService::url($motor->main_image) }}" class="d-block w-100" alt="{{ $motor->name }}" width="800" height="600" decoding="async">
                                                 </div>
-                                                @foreach ($motor->images as $key => $image)
+                                                @foreach ($motor->images->take(5) as $key => $image)
                                                     <div class="imgc carousel-item">
-                                                        <img src="{{ $image->url }}" class="d-block w-100" alt="...">
+                                                        <img src="{{ \App\Services\ThumbnailService::url($image->url) }}" class="d-block w-100" alt="{{ $motor->name }}" width="800" height="600" decoding="async" loading="lazy">
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -808,6 +808,8 @@
         </div>
     </section>
 
+
+
     <!-- TESTIMONIALS SECTION -->
     <section class="our_process_section" id="process">
         <div class="container">
@@ -923,6 +925,9 @@
 
     </div>
 </section>
+
+    <!-- EMPLOYEES SECTION -->
+    @include('layouts.employees')
 
     <!-- FOOTER SECTION -->
     <section class="footer-section">

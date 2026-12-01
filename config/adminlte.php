@@ -342,6 +342,12 @@ return [
             'active' => ['admin/banner*']
         ],
         [
+            'text' => 'Munkatársaink',
+            'url'  => 'admin/employee',
+            'icon' => 'fas fa-fw fa-users',
+            'active' => ['admin/employee*']
+        ],
+        [
             'text'    => 'Beállítások',
             'icon'    => 'fas fa-fw fa-sliders-h',
             'submenu' => [

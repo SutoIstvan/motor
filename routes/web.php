@@ -9,6 +9,7 @@ use App\Http\Controllers\AboutController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\BuyingController;
 use App\Http\Controllers\ContactsController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\FelvasarlasController;
 use App\Http\Controllers\IndexController;
@@ -100,6 +101,13 @@ Route::prefix('/admin')->middleware(['auth'])->group(function () {
     Route::get('/buying', [BuyingController::class, 'index'])->name('admin.buying.index');
     Route::get('/buying/{buying}', [BuyingController::class, 'show'])->name('admin.buying.show');
     Route::delete('/buying/{buying}', [BuyingController::class, 'destroy'])->name('admin.buying.destroy');
+
+    Route::get('/employee', [EmployeeController::class, 'index'])->name('admin.employee.index');
+    Route::get('/employee/create', [EmployeeController::class, 'create'])->name('admin.employee.create');
+    Route::post('/employee', [EmployeeController::class, 'store'])->name('admin.employee.store');
+    Route::get('/employee/edit/{employee}', [EmployeeController::class, 'edit'])->name('admin.employee.edit');
+    Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->name('admin.employee.update');
+    Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->name('admin.employee.destroy');
 
     Route::get('/banner', [BannerController::class, 'index'])->name('admin.banner.index');
     Route::post('/banner/upload', [BannerController::class, 'upload'])->name('admin.banner.upload');

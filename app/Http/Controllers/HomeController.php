@@ -9,6 +9,7 @@ use App\Models\Brand;
 use App\Models\Buying;
 use App\Models\Category;
 use App\Models\Contacts;
+use App\Models\Employee;
 use App\Models\Help;
 use App\Models\Index;
 use App\Models\Menu;
@@ -47,9 +48,10 @@ class HomeController extends Controller
         $brands = Brand::orderBy('name', 'asc')->get();
         $categories = Category::all();
         $index = Index::find(1);
-        $topmotors = Motor::where('top', 1)->latest()->take(3)->get();
+        $topmotors = Motor::where('top', 1)->with('images')->latest()->take(3)->get();
+        $employees = Employee::visible()->get();
 
-        return view('index', compact('menus', 'brands', 'categories', 'index', 'topmotors'));
+        return view('index', compact('menus', 'brands', 'categories', 'index', 'topmotors', 'employees'));
     }
 
     // public function motors(MotorFilter $request)
@@ -402,7 +404,9 @@ class HomeController extends Controller
         $visits = Visits::find(1);
         $visits->visit()->withIp();
 
-        return view('contacts', compact('menus', 'contacts'));
+        $employees = Employee::visible()->get();
+
+        return view('contacts', compact('menus', 'contacts', 'employees'));
     }
 
     public function buying()

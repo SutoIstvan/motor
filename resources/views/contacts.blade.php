@@ -132,4 +132,6 @@ p {
     </div>
 </section>
 
+@include('layouts.employees')
+
 @endsection
