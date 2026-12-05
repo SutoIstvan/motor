@@ -169,8 +169,14 @@ class HomeController extends Controller
     //     return view('motors', compact('motors', 'menus', 'euro', 'brands', 'categories', 'selectedCategories', 'selectedBrands'));
     // }
 
-    public function show(Motor $motor)
+    public function show(Request $request, Motor $motor)
     {
+        // старые ссылки (/motor/123) и ссылки со старым именем после переименования
+        // ведут 301-редиректом на актуальный адрес — поисковики переносят на него вес страницы
+        if ($request->route()->originalParameter('motor') !== $motor->getRouteKey()) {
+            return redirect()->route('motor.show', array_merge(['motor' => $motor], $request->query()), 301);
+        }
+
         $exchangeRate = ExchangeRate::find(1);
         $today = Carbon::today();
 
@@ -225,18 +231,26 @@ class HomeController extends Controller
 
         $motor->images = $motor->images->sortBy('position');
 
-        // Похожие мотоциклы: сначала та же категория, затем тот же бренд, затем ближайшие по цене.
-        // Один запрос, без поля description (оно большое и в карточке не нужно).
-        $similarMotors = Motor::query()
-            ->select(['id', 'name', 'price', 'discount_price', 'year', 'cylinders_cm3', 'km', 'performance', 'main_image', 'created_at', 'updated_at'])
-            ->where('id', '!=', $motor->id)
-            ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$motor->category_id])
-            ->orderByRaw('CASE WHEN brand_id = ? THEN 0 ELSE 1 END', [$motor->brand_id])
-            ->orderByRaw('ABS(price - ?)', [(float) $motor->price])
-            ->take(4)
-            ->get();
+        $similarMotors = Motor::suggestionsFor($motor, 4);
 
         return view('show', compact('motor', 'menus', 'euro', 'contacts', 'similarMotors'));
+    }
+
+    /**
+     * Мотоцикл не найден (продан/в архиве или неверная ссылка).
+     * Статус остаётся 404 — иначе Google сочтёт страницу «мягкой 404» и будет держать её в индексе.
+     * Посетителю показываем похожие мотоциклы, чтобы он не ушёл с сайта.
+     */
+    public function motorNotFound(Request $request)
+    {
+        $value = (string) $request->route()?->originalParameter('motor');
+        $soldMotor = preg_match('/^(\d+)/', $value, $m)
+            ? Motor::onlyTrashed()->select(['id', 'name', 'price', 'category_id', 'brand_id'])->find((int) $m[1])
+            : null;
+
+        $suggestedMotors = Motor::suggestionsFor($soldMotor, 8);
+
+        return response()->view('errors.404', compact('soldMotor', 'suggestedMotors'), 404);
     }
 
     // public function search(Request $request)

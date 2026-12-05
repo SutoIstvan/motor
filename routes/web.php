@@ -14,6 +14,7 @@ use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\FelvasarlasController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\MotorController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +28,10 @@ Route::get('/buying', [HomeController::class, 'buying'])->name('buying');
 Route::post('/buying', [HomeController::class, 'buyingstore'])->name('buying.store');
 Route::get('admin/buying', [HomeController::class, 'buyingadmin'])->name('admin.buying.index');
 
-Route::get('/motor/{motor}', [HomeController::class, 'show'])->name('motor.show');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+Route::get('/motor/{motor}', [HomeController::class, 'show'])->name('motor.show')
+    ->missing(fn (Illuminate\Http\Request $request) => app(HomeController::class)->motorNotFound($request));
 Route::get('/motors', [HomeController::class, 'motors'])->name('motors');
 Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::get('/gdpr', [HomeController::class, 'gdpr'])->name('gdpr');

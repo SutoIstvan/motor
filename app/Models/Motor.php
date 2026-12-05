@@ -12,6 +12,7 @@ use Coderflex\Laravisit\Concerns\CanVisit;
 use Coderflex\Laravisit\Concerns\HasVisits;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Motor extends Model implements CanVisit
 {
@@ -72,5 +73,78 @@ class Motor extends Model implements CanVisit
 
     public function scopeFilter(Builder $builder, QueryFilter $filter){
         return $filter->apply($builder);
+    }
+
+    /**
+     * ЧПУ для ссылок: /motor/123-honda-cbr600rr.
+     * ID в начале остаётся главным ключом (стабилен при переименовании),
+     * имя добавляется для поисковиков и людей.
+     */
+    public function getRouteKey()
+    {
+        $slug = Str::limit(Str::slug((string) $this->name), 80, '');
+        $slug = rtrim($slug, '-');
+
+        return $slug !== '' ? $this->getKey() . '-' . $slug : (string) $this->getKey();
+    }
+
+    /** Принимает и старый формат "/motor/123", и новый "/motor/123-honda-cbr600rr". */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field !== null) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        $id = self::idFromRouteKey($value);
+
+        return $id ? $this->where($this->getKeyName(), $id)->first() : null;
+    }
+
+    /** То же для маршрутов с ->withTrashed() (архив в админке). */
+    public function resolveSoftDeletableRouteBinding($value, $field = null)
+    {
+        if ($field !== null) {
+            return parent::resolveSoftDeletableRouteBinding($value, $field);
+        }
+
+        $id = self::idFromRouteKey($value);
+
+        return $id ? $this->withTrashed()->where($this->getKeyName(), $id)->first() : null;
+    }
+
+    private static function idFromRouteKey($value): ?int
+    {
+        return preg_match('/^(\d+)(?:-|$)/', (string) $value, $m) ? (int) $m[1] : null;
+    }
+
+    /**
+     * Мотоциклы для блоков «Hasonló motorok» и страницы 404.
+     * Если $motor задан: сначала та же категория, затем тот же бренд, затем ближайшие по цене
+     * ($motor может быть и проданным/архивным). Без $motor — последние добавленные.
+     * Без поля description (оно большое и в карточке не нужно).
+     */
+    public static function suggestionsFor(?self $motor, int $limit = 4)
+    {
+        $query = static::query()
+            ->select(['id', 'name', 'price', 'discount_price', 'year', 'cylinders_cm3', 'km', 'performance', 'main_image', 'created_at', 'updated_at']);
+
+        if ($motor) {
+            $query->where('id', '!=', $motor->id)
+                ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$motor->category_id])
+                ->orderByRaw('CASE WHEN brand_id = ? THEN 0 ELSE 1 END', [$motor->brand_id])
+                ->orderByRaw('ABS(price - ?)', [(float) $motor->price]);
+        } else {
+            $query->latest();
+        }
+
+        return $query->take($limit)->get();
+    }
+
+    /** Текст для <meta name="description">: без HTML, не длиннее 160 символов. */
+    public function metaDescription(): string
+    {
+        $text = trim((string) $this->short_description) ?: strip_tags((string) $this->description);
+
+        return Str::limit(Str::squish(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')), 160);
     }
 }

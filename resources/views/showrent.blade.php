@@ -191,7 +191,7 @@
                             <div>
                                 <br>
                                 <div>
-                                    <a href="https://www.facebook.com/sharer/sharer.php?u=http://muka.neeka.org/motor/{{$motor->id}}" class="btn btn-outline-secondary btn-sm mb-2" target="_blank" >
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('rent.show', $motor)) }}" class="btn btn-outline-secondary btn-sm mb-2" target="_blank" >
                                         <i class="fa-brands fa-facebook"></i>
                                         Facebook
                                     </a>

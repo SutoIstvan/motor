@@ -1,9 +1,10 @@
 @extends('layouts.pages')
 
 @section('title', 'Márka Motorcenter - ' .$motor->name)
-@section('description', $motor->description)
+@section('description', $motor->metaDescription())
 
 @section('stylesheet')
+<link rel="canonical" href="{{ route('motor.show', $motor) }}" />
 <meta property="og:title"              content="{{ $motor->name }}" />
 <meta property="og:description"        content="{{ $motor->short_description }}" />
 <meta property="og:image"              content="{{ asset( $motor->main_image) }}" />
@@ -76,59 +77,6 @@
             max-height: 290px;
         } */
 
-    }
-
-    /* блок «Hasonló motorok» */
-    .similar-card {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        background: #f7f7f7;
-        border-radius: 5px;
-        border-bottom: 1px solid var(--e-global-color-accent);
-        box-shadow: 0px 0px 3px -1px rgb(139 139 139 / 40%);
-        color: inherit;
-        text-decoration: none;
-        overflow: hidden;
-        transition: box-shadow 0.2s ease-in-out;
-    }
-    .similar-card:hover {
-        color: inherit;
-    }
-    .similar-card__img img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        height: auto;
-        object-fit: cover;
-    }
-    .similar-card__body {
-        padding: 10px 12px 12px;
-    }
-    .similar-card__title {
-        font-weight: 700;
-        font-size: 15px;
-        line-height: 1.3;
-        min-height: 2.6em;
-        color: var(--e-global-color-primary);
-    }
-    .similar-card__price {
-        font-family: 'Jost', sans-serif;
-        font-size: 18px;
-        color: #d74949;
-        margin: 4px 0 6px;
-    }
-    .similar-card__price small {
-        font-size: 12px;
-        text-decoration: line-through;
-        margin-left: 6px;
-    }
-    .similar-card__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 12px;
-        font-size: 13px;
-        color: #727272;
     }
 
     /* Hover zoom (inner zoom): главное фото увеличивается и двигается за курсором */
@@ -333,30 +281,8 @@
 
                             <div>
                                 <br>
-                                <!-- <div class="fb-share-button" data-href="http://muka.neeka.org/motor.html" data-layout="" data-size="large">
-                                    <a target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2Fmuka.neeka.org%2Fmotor.html&amp;src=sdkpreparse" class="fb-xfbml-parse-ignore" style="color: #1a1a1a; text-decoration: none;">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
-                                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
-                                        </svg>
-                                        Megosztás
-                                    </a>
-                                </div> -->
-
-                                <!-- <a href="https://www.facebook.com/sharer/sharer.php?u=http://muka.neeka.org/motor.html" class="share-button" target="_blank">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
-                                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
-                                    </svg>
-                                    Megosztás
-                                </a> -->
-
                                 <div>
-                                    {{-- <iframe src="https://www.facebook.com/plugins/share_button.php?href=http%3A%2F%2Fmuka.neeka.org%2Fmotor.html&layout&size&width=77&height=20&appId&locale=hu_HU" width="120" height="40" class="fbbutton" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe> --}}
-
-                                    {{-- <a href="https://www.facebook.com/sharer/sharer.php?u=#url" target="_blank">
-                                        Share
-                                    </a> --}}
-                                    <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.markamotor.hu/motor/{{$motor->id}}" class="btn btn-outline-secondary btn-sm mb-2" target="_blank" >
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('motor.show', $motor)) }}" class="btn btn-outline-secondary btn-sm mb-2" target="_blank" >
                                         <i class="fa-brands fa-facebook" style="color: blue;"></i>
                                         Facebook
                                     </a>
@@ -405,42 +331,7 @@
 
     </div>
 
-    @if ($similarMotors->isNotEmpty())
-        <div class="container mb-5">
-            <h4 class="title text-dark d-flex justify-content-center mb-4 mt-4">
-                Hasonló motorok
-            </h4>
-
-            <div class="row g-3">
-                @foreach ($similarMotors as $similar)
-                    <div class="col-6 col-lg-3">
-                        <a href="{{ route('motor.show', $similar) }}" class="similar-card">
-                            <div class="similar-card__img">
-                                <img src="{{ \App\Services\ThumbnailService::url($similar->main_image) }}"
-                                     alt="{{ $similar->name }}" loading="lazy" decoding="async" width="400" height="300">
-                            </div>
-                            <div class="similar-card__body">
-                                <div class="similar-card__title">{{ $similar->name }}</div>
-                                <div class="similar-card__price">
-                                    {{ number_format($similar->price, 0, '.', ' ') }} Ft
-                                    @if ($similar->discount_price)
-                                        <small>{{ number_format($similar->discount_price, 0, '.', ' ') }} Ft</small>
-                                    @endif
-                                </div>
-                                <div class="similar-card__meta">
-                                    <span>{{ $similar->year }}</span>
-                                    <span>{{ $similar->cylinders_cm3 }} cm<sup>3</sup></span>
-                                    <span>{{ number_format($similar->km, 0, '', ' ') }} km</span>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-
-
-        </div>
-    @endif
+    @include('partials.motor-suggestions', ['motors' => $similarMotors, 'title' => 'Hasonló motorok'])
 
 </section>
 
