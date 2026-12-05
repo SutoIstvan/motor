@@ -38,7 +38,14 @@ class Motor extends Model implements CanVisit
                             'images_id',
                             'category_id',
                             'brand_id',
+                            'notify_subscribers_at',
+                            'subscribers_notified_at',
                         ];
+
+    protected $casts = [
+        'notify_subscribers_at' => 'datetime',
+        'subscribers_notified_at' => 'datetime',
+    ];
 
     // public function images()
     // {
@@ -59,6 +66,12 @@ class Motor extends Model implements CanVisit
     public function images()
     {
         return $this->hasMany(Images::class);
+    }
+
+    /** Подписчики, следящие за ценой (Árfigyelés). */
+    public function watches()
+    {
+        return $this->hasMany(MotorWatch::class);
     }
 
     public function category()

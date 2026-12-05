@@ -999,6 +999,11 @@
 
                     </div>
 
+                    {{-- «сохранённый поиск»: подписка на новые мотоциклы с текущими фильтрами --}}
+                    <div class="px-2">
+                        @include('partials.newsletter.catalog')
+                    </div>
+
                     {{-- <div class="d-flex justify-content-center mb-4 mt-3">
                         <nav aria-label="Page navigation example">
                             <ul class="pagination">

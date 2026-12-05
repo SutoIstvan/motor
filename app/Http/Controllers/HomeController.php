@@ -16,6 +16,7 @@ use App\Models\Menu;
 use App\Models\Motor;
 use App\Models\ExchangeRate;
 use App\Models\Felvasarlas;
+use App\Models\Gdpr;
 use App\Models\User;
 use App\Models\Visits;
 use App\Support\CatalogCache;
@@ -386,9 +387,9 @@ class HomeController extends Controller
     {
         $menus = Menu::all();
 
-        // $gdpr = gdpr::find(1);
+        $gdpr = Gdpr::first();
 
-        return view('gdpr', compact('menus'));
+        return view('gdpr', compact('menus', 'gdpr'));
     }
 
     public function help()

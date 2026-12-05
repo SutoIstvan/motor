@@ -12,9 +12,12 @@ use App\Http\Controllers\ContactsController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\FelvasarlasController;
+use App\Http\Controllers\GdprController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\MotorController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +40,22 @@ Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::get('/gdpr', [HomeController::class, 'gdpr'])->name('gdpr');
 
 Route::get('/rent/{motor}', [RentalsController::class, 'show'])->name('rent.show');
+
+// Рассылка: подписка + управление по секретной ссылке из письма (без логина)
+Route::prefix('/hirlevel')->name('newsletter.')->group(function () {
+    Route::post('/feliratkozas', [NewsletterController::class, 'subscribe'])->middleware('throttle:6,1')->name('subscribe');
+
+    Route::get('/beallitasok/{token}', [NewsletterController::class, 'preferences'])->name('preferences');
+    Route::put('/beallitasok/{token}', [NewsletterController::class, 'updatePreferences'])->name('preferences.update');
+    Route::delete('/beallitasok/{token}/figyeles/{watch}', [NewsletterController::class, 'removeWatch'])->name('watch.remove');
+    Route::post('/beallitasok/{token}/ujra', [NewsletterController::class, 'resubscribe'])->name('resubscribe');
+    Route::delete('/beallitasok/{token}', [NewsletterController::class, 'destroy'])->name('destroy');
+
+    Route::get('/leiratkozas/{token}', [NewsletterController::class, 'unsubscribePage'])->name('unsubscribe');
+    Route::post('/leiratkozas/{token}', [NewsletterController::class, 'unsubscribe'])->name('unsubscribe.confirm');
+    // RFC 8058 (List-Unsubscribe-Post): без CSRF, см. VerifyCsrfToken::$except
+    Route::post('/leiratkozas/{token}/one-click', [NewsletterController::class, 'oneClickUnsubscribe'])->name('unsubscribe.oneclick');
+});
 
 
 Route::prefix('/admin')->middleware(['auth'])->group(function () {
@@ -112,6 +131,15 @@ Route::prefix('/admin')->middleware(['auth'])->group(function () {
     Route::get('/employee/edit/{employee}', [EmployeeController::class, 'edit'])->name('admin.employee.edit');
     Route::put('/employee/{employee}', [EmployeeController::class, 'update'])->name('admin.employee.update');
     Route::delete('/employee/{employee}', [EmployeeController::class, 'destroy'])->name('admin.employee.destroy');
+
+    Route::get('/subscriber', [SubscriberController::class, 'index'])->name('admin.subscriber.index');
+    Route::get('/subscriber/export', [SubscriberController::class, 'export'])->name('admin.subscriber.export');
+    Route::get('/subscriber/preview/{type}', [SubscriberController::class, 'preview'])->name('admin.subscriber.preview');
+    Route::post('/subscriber/test', [SubscriberController::class, 'sendTest'])->name('admin.subscriber.test');
+    Route::delete('/subscriber/{subscriber}', [SubscriberController::class, 'destroy'])->name('admin.subscriber.destroy');
+
+    Route::get('/gdpr', [GdprController::class, 'edit'])->name('admin.gdpr.edit');
+    Route::put('/gdpr', [GdprController::class, 'update'])->name('admin.gdpr.update');
 
     Route::get('/banner', [BannerController::class, 'index'])->name('admin.banner.index');
     Route::post('/banner/upload', [BannerController::class, 'upload'])->name('admin.banner.upload');

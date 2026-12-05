@@ -159,6 +159,10 @@ class MotorController extends Controller
             'images_id' => $request->input('images_id'),
             'category_id' => $request->input('category'),
             'brand_id' => $request->input('brand'),
+            // рассылка «új motor» уходит с задержкой (newsletter:send), чтобы успеть поправить фото и текст
+            'notify_subscribers_at' => $request->boolean('notify_subscribers')
+                ? now()->addMinutes(config('newsletter.new_motor_delay_minutes'))
+                : null,
         ]);
 
         // motor images upload
@@ -236,8 +240,9 @@ class MotorController extends Controller
     {
         $brands = Brand::orderBy('name', 'asc')->get();
         $categories = Category::all();
+        $watchersCount = $motor->watches()->count();
 
-        return view('admin.motor.edit', compact('motor', 'brands', 'categories'));
+        return view('admin.motor.edit', compact('motor', 'brands', 'categories', 'watchersCount'));
     }
 
     /**
@@ -313,6 +318,15 @@ class MotorController extends Controller
         $motor->video = $validatedData['video'];
         $motor->category_id = $validatedData['category'];
         $motor->brand_id = $validatedData['brand'];
+
+        // галочка «értesítés»: пока письмо не ушло, её можно поставить или снять (отменить рассылку)
+        if (!$motor->subscribers_notified_at) {
+            if (!$request->boolean('notify_subscribers')) {
+                $motor->notify_subscribers_at = null;
+            } elseif (!$motor->notify_subscribers_at) {
+                $motor->notify_subscribers_at = now()->addMinutes(config('newsletter.new_motor_delay_minutes'));
+            }
+        }
 
         if ($validatedData['price'] != $motor->price) {
             // Збереження попередньої ціни у полі old_price

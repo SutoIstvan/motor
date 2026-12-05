@@ -237,6 +237,8 @@
                                     </span>
                                 @endif
                             </div>
+
+                            @include('partials.newsletter.watch', ['motor' => $motor])
                             <p>
                                 {{ $motor->short_description }}
                             </p>

@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // кнопка «Отписаться» почтового клиента (RFC 8058) шлёт POST без CSRF-токена
+        'hirlevel/leiratkozas/*/one-click',
     ];
 }

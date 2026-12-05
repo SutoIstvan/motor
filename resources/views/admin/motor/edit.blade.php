@@ -71,6 +71,37 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    @if ($motor->subscribers_notified_at)
+                        <span class="text-success">
+                            <i class="fas fa-envelope-open-text"></i>
+                            Az értesítés kiment a feliratkozóknak: {{ $motor->subscribers_notified_at->format('Y.m.d. H:i') }}
+                        </span>
+                    @else
+                        <div class="custom-control custom-switch">
+                            <input name="notify_subscribers" type="checkbox" class="custom-control-input" id="notifySubscribers"
+                                {{ $motor->notify_subscribers_at ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="notifySubscribers">
+                                <i class="fas fa-envelope-open-text"></i> Értesítés a feliratkozóknak
+                            </label>
+                        </div>
+                        <small class="text-muted">
+                            @if ($motor->notify_subscribers_at)
+                                Ütemezve: {{ $motor->notify_subscribers_at->format('Y.m.d. H:i') }} után. Kikapcsolva és mentve a küldés elmarad.
+                            @else
+                                Bekapcsolva a levél {{ config('newsletter.new_motor_delay_minutes') }} perc múlva megy ki.
+                            @endif
+                        </small>
+                    @endif
+
+                    @if ($watchersCount)
+                        <div class="mt-1">
+                            <i class="fas fa-bell text-warning"></i>
+                            <strong>{{ $watchersCount }}</strong> érdeklődő figyeli a motor árát – árcsökkentéskor automatikusan értesítjük őket.
+                        </div>
+                    @endif
+                </div>
+
                 <div class="form-group row">
                     <label for="name_label" class="col-sm-1 col-form-label">Név</label>
                     <div class="col-sm-10">

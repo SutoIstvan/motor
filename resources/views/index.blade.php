@@ -929,9 +929,14 @@
     <!-- EMPLOYEES SECTION -->
     @include('layouts.employees')
 
+    <!-- NEWSLETTER SECTION -->
+    @include('partials.newsletter.home')
+
     <!-- FOOTER SECTION -->
     <section class="footer-section">
         <div class="container">
+            @include('partials.newsletter.footer')
+
             <div class="middle-portion">
                 <div class="row">
                     <div class="col-lg-1 col-md-1 col-sm-12 col-xs-12 d-lg-block d-none"></div>
@@ -1030,7 +1035,10 @@
         </div>
         <div class="bottom-portion">
             <div class="copyright col-xl-12">
-                <p>Copyright 2023 All Rights Reserved.</p>
+                <p>
+                    Copyright 2023 All Rights Reserved. ·
+                    <a href="{{ route('gdpr') }}" style="color: inherit;">Adatkezelési tájékoztató</a>
+                </p>
             </div>
         </div>
 

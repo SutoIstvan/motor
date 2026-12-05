@@ -1,5 +1,7 @@
 <section class="footer-section">
     <div class="container">
+        @include('partials.newsletter.footer')
+
         <div class="middle-portion">
             <div class="row">
                 <div class="col-lg-1 col-md-1 col-sm-12 col-xs-12 d-lg-block d-none"></div>
@@ -102,6 +104,7 @@
         <div class="copyright col-xl-12">
             <p>
                 Copyright 2023 All Rights Reserved. ·
+                <a href="{{ route('gdpr') }}" style="color: inherit;">Adatkezelési tájékoztató</a> ·
                 <a href="#" data-cookie-settings style="color: inherit;">Süti beállítások</a>
             </p>
         </div>

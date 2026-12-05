@@ -324,6 +324,12 @@ return [
             'active' => ['admin/buying*']
         ],
         [
+            'text' => 'Hírlevél',
+            'url'  => 'admin/subscriber',
+            'icon' => 'fas fa-fw fa-envelope-open-text',
+            'active' => ['admin/subscriber*']
+        ],
+        [
             'text' => 'Hasznos',
             'url'  => 'admin/help',
             'icon' => 'fas fa-fw fa-book',
@@ -401,6 +407,11 @@ return [
                     'text' => 'Elérhetőségek',
                     'url'  => 'admin/contacts',
                     'icon' => 'fas fa-fw fa-book',
+                ],
+                [
+                    'text' => 'Adatvédelem (GDPR)',
+                    'url'  => 'admin/gdpr',
+                    'icon' => 'fas fa-fw fa-user-shield',
                 ],
             ],
         ],

@@ -55,6 +55,20 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <div class="custom-control custom-switch">
+                        <input name="notify_subscribers" type="checkbox" class="custom-control-input" id="notifySubscribers"
+                            {{ old('notify_subscribers', $errors->any() ? null : 'on') ? 'checked' : '' }}>
+                        <label class="custom-control-label" for="notifySubscribers">
+                            <i class="fas fa-envelope-open-text"></i> Értesítés a feliratkozóknak
+                        </label>
+                    </div>
+                    <small class="text-muted">
+                        A levél {{ config('newsletter.new_motor_delay_minutes') }} perc múlva megy ki – addig a képek és a leírás javíthatók,
+                        a kapcsoló pedig a szerkesztés oldalon kikapcsolható.
+                    </small>
+                </div>
+
                 <div class="form-group row">
                     <label for="name" class="col-sm-1 col-form-label">Név</label>
                     <div class="col-sm-10">

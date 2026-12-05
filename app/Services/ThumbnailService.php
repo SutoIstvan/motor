@@ -15,6 +15,7 @@ class ThumbnailService
 {
     public const MAX_WIDTH = 450;
     public const QUALITY = 90;
+    public const EMAIL_WIDTH = 600;
 
     public static function thumbPath(string $relativePath): string
     {
@@ -61,6 +62,41 @@ class ThumbnailService
             return true;
         }
 
+        return self::resize($source, $target, self::MAX_WIDTH, function_exists('imagewebp'), $relativePath);
+    }
+
+    /**
+     * Фото для писем рассылки: JPEG шириной до 600px (mail_имя.jpg рядом с оригиналом).
+     * Не WebP, потому что Outlook для Windows WebP не показывает. Создаётся при первой отправке.
+     * Возвращает абсолютный URL (в письме относительные ссылки не работают).
+     */
+    public static function emailUrl(?string $relativePath): string
+    {
+        if (!$relativePath || !is_file(public_path(ltrim($relativePath, '/')))) {
+            return asset('default.png');
+        }
+
+        $mailPath = self::mailPath($relativePath);
+        $target = public_path($mailPath);
+
+        if (is_file($target) || self::resize(public_path(ltrim($relativePath, '/')), $target, self::EMAIL_WIDTH, false, $relativePath)) {
+            return asset($mailPath);
+        }
+
+        return asset($relativePath);
+    }
+
+    private static function mailPath(string $relativePath): string
+    {
+        $relativePath = ltrim($relativePath, '/');
+        $dir = pathinfo($relativePath, PATHINFO_DIRNAME);
+        $name = pathinfo($relativePath, PATHINFO_FILENAME);
+
+        return ($dir === '.' ? '' : $dir . '/') . 'mail_' . $name . '.jpg';
+    }
+
+    private static function resize(string $source, string $target, int $maxWidth, bool $webp, string $relativePath): bool
+    {
         try {
             $info = @getimagesize($source);
             if (!$info) {
@@ -86,7 +122,7 @@ class ThumbnailService
                 $height = imagesy($image);
             }
 
-            $scale = min(1, self::MAX_WIDTH / $width);
+            $scale = min(1, $maxWidth / $width);
             $newWidth = (int) round($width * $scale);
             $newHeight = (int) round($height * $scale);
 
@@ -95,7 +131,7 @@ class ThumbnailService
             imagefill($thumb, 0, 0, imagecolorallocate($thumb, 255, 255, 255));
             imagecopyresampled($thumb, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
-            $ok = function_exists('imagewebp')
+            $ok = $webp
                 ? imagewebp($thumb, $target, self::QUALITY)
                 : imagejpeg($thumb, $target, self::QUALITY);
 
@@ -116,10 +152,10 @@ class ThumbnailService
             return;
         }
 
-        $target = public_path(self::thumbPath($relativePath));
-
-        if (is_file($target)) {
-            @unlink($target);
+        foreach ([self::thumbPath($relativePath), self::mailPath($relativePath)] as $path) {
+            if (is_file(public_path($path))) {
+                @unlink(public_path($path));
+            }
         }
     }
 
