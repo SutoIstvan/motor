@@ -28,7 +28,7 @@
                                 @endif
                                 @if ($employee->email)
                                     <a href="mailto:{{ $employee->email }}">
-                                        <i class="fa-solid fa-envelope"></i> {{ $employee->email }}
+                                        <i class="fa-solid fa-envelope mt-2"></i> {{ $employee->email }}
                                     </a>
                                 @endif
                             </div>
@@ -95,14 +95,14 @@
     }
     .employees_section .employee_name {
         font-family: 'Jost', sans-serif;
-        font-size: 20px;
+        font-size: 22px;
         line-height: 26px;
         font-weight: 600;
         color: var(--e-global-color-primary);
     }
     .employees_section .employee_position {
         margin-top: 6px;
-        font-size: 15px;
+        font-size: 22px;
         line-height: 20px;
         color: #d74949;
     }
@@ -110,7 +110,7 @@
         margin-top: 14px;
         padding-top: 14px;
         border-top: 1px solid #e3e3e3;
-        font-size: 14px;
+        font-size: 16px;
         line-height: 22px;
     }
     .employees_section .employee_contacts a {

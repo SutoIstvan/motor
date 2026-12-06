@@ -4,7 +4,6 @@
 
         <div class="middle-portion">
             <div class="row">
-                <div class="col-lg-1 col-md-1 col-sm-12 col-xs-12 d-lg-block d-none"></div>
                 <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
                     <div class="about_col">
                         <h4>Figyelem</h4>
@@ -35,7 +34,7 @@
                         </ul>
                     </div>
                 </div>
-                <div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 d-lg-block d-none">
+                <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 d-lg-block d-none">
                     <div class="explore_col">
                         <h4>Social</h4>
                         <ul class="list-unstyled">
@@ -76,7 +75,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 col-lg-2 col-md-6 col-sm-6 col-xs-12 d-lg-none d-block">
+                <div class="mt-4 col-lg-3 col-md-6 col-sm-6 col-xs-12 d-lg-none d-block">
                     <div class="explore_col">
                         <h4>Social</h4>
                         <ul class="list-unstyled two-columns">
@@ -103,9 +102,10 @@
     <div class="bottom-portion">
         <div class="copyright col-xl-12">
             <p>
-                Copyright 2023 All Rights Reserved. ·
+                Copyright 2023 Minden jog fenntartva. ·
                 <a href="{{ route('gdpr') }}" style="color: inherit;">Adatkezelési tájékoztató</a> ·
-                <a href="#" data-cookie-settings style="color: inherit;">Süti beállítások</a>
+                <a href="#" data-cookie-settings style="color: inherit;">Süti beállítások</a> ·
+                Weboldal fejlesztés: <a href="https://pikft.hu/" target="_blank" rel="noopener" style="color: inherit;">pikft.hu</a>
             </p>
         </div>
     </div>
